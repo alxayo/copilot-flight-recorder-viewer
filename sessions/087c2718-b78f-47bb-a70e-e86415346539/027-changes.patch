@@ -1,0 +1,100 @@
+﻿diff --git a/server/routes/sessions.ts b/server/routes/sessions.ts
+index 642c645..10e56e2 100644
+--- a/server/routes/sessions.ts
++++ b/server/routes/sessions.ts
+@@ -23,7 +23,7 @@ export function createSessionsRouter(getRepoPath: () => string) {
+   // GET /api/sessions/:id ΓÇö session detail
+   router.get('/:id', async (req: Request, res: Response) => {
+     try {
+-      const detail = await getSessionDetail(getRepoPath(), req.params.id);
++      const detail = await getSessionDetail(getRepoPath(), req.params.id as string);
+       if (!detail) {
+         res.status(404).json({ error: 'Session not found' });
+         return;
+@@ -38,7 +38,7 @@ export function createSessionsRouter(getRepoPath: () => string) {
+   // GET /api/sessions/:id/files/:filename ΓÇö raw file content
+   router.get('/:id/files/:filename', (req: Request, res: Response) => {
+     try {
+-      const content = getFileContent(getRepoPath(), req.params.id, req.params.filename);
++      const content = getFileContent(getRepoPath(), req.params.id as string, req.params.filename as string);
+       if (content === null) {
+         res.status(404).json({ error: 'File not found' });
+         return;
+@@ -53,7 +53,7 @@ export function createSessionsRouter(getRepoPath: () => string) {
+   // GET /api/sessions/:id/commits ΓÇö commits for a session
+   router.get('/:id/commits', async (req: Request, res: Response) => {
+     try {
+-      const commits = await getSessionCommits(getRepoPath(), req.params.id);
++      const commits = await getSessionCommits(getRepoPath(), req.params.id as string);
+       res.json(commits);
+     } catch (err) {
+       console.error('Error getting commits:', err);
+diff --git a/server/routes/source.ts b/server/routes/source.ts
+index 5cd8f95..863e677 100644
+--- a/server/routes/source.ts
++++ b/server/routes/source.ts
+@@ -38,7 +38,7 @@ export function createSourceRouter(getSourceRepoPath: () => string) {
+     }
+ 
+     try {
+-      const detail = await getSourceCommitDetail(repoPath, req.params.oid);
++      const detail = await getSourceCommitDetail(repoPath, req.params.oid as string);
+       if (!detail) {
+         res.status(404).json({ error: 'Commit not found' });
+         return;
+diff --git a/server/routes/xref.ts b/server/routes/xref.ts
+index 43d1996..3bfdd68 100644
+--- a/server/routes/xref.ts
++++ b/server/routes/xref.ts
+@@ -82,7 +82,7 @@ export function createXRefRouter(getRepoPath: () => string) {
+     }
+ 
+     try {
+-      const entries = getXRefBySession(repoPath, req.params.id);
++      const entries = getXRefBySession(repoPath, req.params.id as string);
+       res.json(entries);
+     } catch (err) {
+       console.error('Error querying xref by session:', err);
+diff --git a/server/services/source.ts b/server/services/source.ts
+index 4555c3f..e504781 100644
+--- a/server/services/source.ts
++++ b/server/services/source.ts
+@@ -129,7 +129,7 @@ async function getTreeRecursive(
+   const result: Record<string, string> = {};
+ 
+   try {
+-    const { oid: commitOid } = await git.resolveRef({ fs, dir: repoPath, ref: commitRef });
++    const commitOid = await git.resolveRef({ fs, dir: repoPath, ref: commitRef });
+     const { object: commitObj } = await git.readObject({ fs, dir: repoPath, oid: commitOid });
+     // @ts-expect-error isomorphic-git internal object structure
+     const treeOid = commitObj.tree ?? '';
+@@ -172,13 +172,13 @@ export async function getSourceTree(
+   try {
+     const entries: TreeEntry[] = [];
+     // Use readTree via resolveRef + readObject
+-    const resolvedOid = await git.resolveRef({ fs, dir: repoPath, ref });
++    const resolvedRef = await git.resolveRef({ fs, dir: repoPath, ref });
+ 
+     // Walk using git.walk for simplicity
+     await git.walk({
+       fs,
+       dir: repoPath,
+-      trees: [git.TREE({ ref: resolvedOid })],
++      trees: [git.TREE({ ref: resolvedRef })],
+       map: async (filepath, [entry]) => {
+         if (!entry) return undefined;
+         // Skip root
+@@ -244,11 +244,11 @@ export async function getSourceFileContent(
+   if (filePath.includes('..')) return null;
+ 
+   try {
+-    const resolvedOid = await git.resolveRef({ fs, dir: repoPath, ref });
++    const resolvedRef = await git.resolveRef({ fs, dir: repoPath, ref });
+     const { blob } = await git.readBlob({
+       fs,
+       dir: repoPath,
+-      oid: resolvedOid,
++      oid: resolvedRef,
+       filepath: filePath,
+     });
+     return new TextDecoder().decode(blob);
