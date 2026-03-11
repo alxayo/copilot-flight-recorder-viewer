@@ -14,6 +14,22 @@ It provides:
 
 The project is built with a React + Vite frontend and an Express + TypeScript backend.
 
+## Sample Views
+
+The screenshots below show a few of the main views in the application.
+
+### Sessions Dashboard
+
+![Sessions dashboard](images/CFRV01.png)
+
+
+### Session Detail View
+![Source explorer](images/CFRV02.png)
+
+
+### Cross-reference view - source explorer
+![Session detail view](images/CFRV03.png)
+
 ## What This Project Solves
 
 When Copilot hooks write session artifacts (for example `NNN-prompt.md`, `NNN-changes.patch`, and `transcript.json`) into an audit repository, it can be hard to inspect those artifacts manually at scale.
