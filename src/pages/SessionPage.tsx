@@ -1,3 +1,116 @@
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft, Loader2, Clock, FolderOpen, GitBranch, AlertCircle } from 'lucide-react';
+import { fetchSession, type SessionDetail } from '@/lib/api';
+import { formatDate, shortId } from '@/lib/utils';
+import { Timeline } from '@/components/Timeline';
+import { TranscriptViewer } from '@/components/TranscriptViewer';
+
 export function SessionPage() {
-  return <div>Session detail — loading...</div>;
+  const { id } = useParams<{ id: string }>();
+  const [session, setSession] = useState<SessionDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showTranscript, setShowTranscript] = useState(false);
+
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    setError(null);
+    fetchSession(id)
+      .then(setSession)
+      .catch(err => setError(err instanceof Error ? err.message : 'Failed to load session'))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error || !session) {
+    return (
+      <div className="space-y-4">
+        <Link to="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back to sessions
+        </Link>
+        <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+          <AlertCircle className="h-12 w-12 mb-3" />
+          <p className="text-lg font-medium">Session not found</p>
+          <p className="text-sm">{error || 'The requested session does not exist.'}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Back link */}
+      <Link to="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+        <ArrowLeft className="h-4 w-4" /> Back to sessions
+      </Link>
+
+      {/* Session header */}
+      <div className="rounded-lg border border-border bg-card p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-semibold text-foreground">
+              Session <code className="text-primary">{shortId(session.id)}</code>
+            </h1>
+            <p className="mt-1 text-xs text-muted-foreground font-mono">{session.id}</p>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
+          {session.metadata.timestamp && (
+            <span className="flex items-center gap-1.5">
+              <Clock className="h-4 w-4" />
+              {formatDate(session.metadata.timestamp)}
+            </span>
+          )}
+          {session.metadata.workspace && (
+            <span className="flex items-center gap-1.5">
+              <FolderOpen className="h-4 w-4" />
+              {session.metadata.workspace}
+            </span>
+          )}
+          {session.metadata.mode && (
+            <span className="flex items-center gap-1.5">
+              <GitBranch className="h-4 w-4" />
+              {session.metadata.mode}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Timeline */}
+      <div>
+        <h2 className="mb-4 text-lg font-semibold text-foreground">Events</h2>
+        <Timeline events={session.events} />
+      </div>
+
+      {/* Transcript */}
+      {session.transcript && session.transcript.length > 0 && (
+        <div>
+          <button
+            onClick={() => setShowTranscript(!showTranscript)}
+            className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground hover:text-primary transition-colors"
+          >
+            {showTranscript ? '▾' : '▸'} Full Transcript
+            <span className="text-xs font-normal text-muted-foreground">
+              ({session.transcript.length} events)
+            </span>
+          </button>
+          {showTranscript && (
+            <div className="rounded-lg border border-border bg-card p-6">
+              <TranscriptViewer events={session.transcript} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
