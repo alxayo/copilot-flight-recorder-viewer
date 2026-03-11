@@ -2,6 +2,10 @@
 
 A local web app for exploring Copilot chat audit sessions stored in a Git repository.
 
+This project is the viewer dashboard for https://github.com/alxayo/copilot-flight-recorder.
+
+copilot-flight-recorder provides a full audit trail for GitHub Copilot agent sessions. Every prompt, response, and file change is captured and committed linearly to a configurable external Git repository, giving you a complete record you can review, search, or use to reproduce sessions exactly as they happened.
+
 It provides:
 - A session dashboard with search
 - Session-level timelines (prompts, patches, transcript)
