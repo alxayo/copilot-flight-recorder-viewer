@@ -1,0 +1,9 @@
+{
+  "sessionId": "087c2718-b78f-47bb-a70e-e86415346539",
+  "filePath": "src/lib/api.ts",
+  "workspaceHead": "e806083",
+  "fileContentHash": "abc123",
+  "timestamp": "2026-03-11T12:56:11.743Z",
+  "toolName": "multi_replace_string_in_file",
+  "patchFile": "010-changes.patch"
+}
