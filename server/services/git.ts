@@ -85,7 +85,9 @@ function parseSessionStartMd(content: string): SessionMetadata {
     source: null,
     mode: null,
   };
-  for (const line of content.split('\n')) {
+  // Strip BOM if present
+  const clean = content.replace(/^\uFEFF/, '');
+  for (const line of clean.split(/\r?\n/)) {
     const m = line.match(/^\s*-\s+\*\*(.+?)\*\*:\s*(.+)$/);
     if (!m) continue;
     const [, key, value] = m;
@@ -115,8 +117,8 @@ function parseTranscriptJsonl(content: string): TranscriptEvent[] {
 }
 
 function extractPromptText(content: string): string {
-  // Strip "# User Prompt\n\n" header
-  return content.replace(/^#\s+User Prompt\s*\n+/, '').trim();
+  // Strip BOM + "# User Prompt\n\n" header (handle \r\n)
+  return content.replace(/^\uFEFF?#\s+User Prompt\s*[\r\n]+/, '').trim();
 }
 
 // ── Public API ─────────────────────────────────────────────────────────
@@ -151,8 +153,8 @@ export async function listSessions(repoPath: string): Promise<SessionSummary[]> 
       } else if (type === 'prompt') {
         promptCount++;
         if (!firstPromptPreview) {
-          const content = fs.readFileSync(path.join(sessionPath, file), 'utf-8');
-          const text = extractPromptText(content);
+          const raw = fs.readFileSync(path.join(sessionPath, file), 'utf-8');
+          const text = extractPromptText(raw);
           firstPromptPreview = text.length > 100 ? text.slice(0, 100).trimEnd() + '…' : text;
         }
       } else if (type === 'changes') {
