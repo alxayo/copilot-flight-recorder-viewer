@@ -23,7 +23,7 @@ export function createSessionsRouter(getRepoPath: () => string) {
   // GET /api/sessions/:id — session detail
   router.get('/:id', async (req: Request, res: Response) => {
     try {
-      const detail = await getSessionDetail(getRepoPath(), req.params.id);
+      const detail = await getSessionDetail(getRepoPath(), req.params.id as string);
       if (!detail) {
         res.status(404).json({ error: 'Session not found' });
         return;
@@ -38,7 +38,7 @@ export function createSessionsRouter(getRepoPath: () => string) {
   // GET /api/sessions/:id/files/:filename — raw file content
   router.get('/:id/files/:filename', (req: Request, res: Response) => {
     try {
-      const content = getFileContent(getRepoPath(), req.params.id, req.params.filename);
+      const content = getFileContent(getRepoPath(), req.params.id as string, req.params.filename as string);
       if (content === null) {
         res.status(404).json({ error: 'File not found' });
         return;
@@ -53,7 +53,7 @@ export function createSessionsRouter(getRepoPath: () => string) {
   // GET /api/sessions/:id/commits — commits for a session
   router.get('/:id/commits', async (req: Request, res: Response) => {
     try {
-      const commits = await getSessionCommits(getRepoPath(), req.params.id);
+      const commits = await getSessionCommits(getRepoPath(), req.params.id as string);
       res.json(commits);
     } catch (err) {
       console.error('Error getting commits:', err);

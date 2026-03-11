@@ -82,7 +82,7 @@ export function createXRefRouter(getRepoPath: () => string) {
     }
 
     try {
-      const entries = getXRefBySession(repoPath, req.params.id);
+      const entries = getXRefBySession(repoPath, req.params.id as string);
       res.json(entries);
     } catch (err) {
       console.error('Error querying xref by session:', err);

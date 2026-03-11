@@ -129,7 +129,7 @@ async function getTreeRecursive(
   const result: Record<string, string> = {};
 
   try {
-    const { oid: commitOid } = await git.resolveRef({ fs, dir: repoPath, ref: commitRef });
+    const commitOid = await git.resolveRef({ fs, dir: repoPath, ref: commitRef });
     const { object: commitObj } = await git.readObject({ fs, dir: repoPath, oid: commitOid });
     // @ts-expect-error isomorphic-git internal object structure
     const treeOid = commitObj.tree ?? '';
@@ -172,13 +172,13 @@ export async function getSourceTree(
   try {
     const entries: TreeEntry[] = [];
     // Use readTree via resolveRef + readObject
-    const resolvedOid = await git.resolveRef({ fs, dir: repoPath, ref });
+    const resolvedRef = await git.resolveRef({ fs, dir: repoPath, ref });
 
     // Walk using git.walk for simplicity
     await git.walk({
       fs,
       dir: repoPath,
-      trees: [git.TREE({ ref: resolvedOid })],
+      trees: [git.TREE({ ref: resolvedRef })],
       map: async (filepath, [entry]) => {
         if (!entry) return undefined;
         // Skip root
@@ -244,11 +244,11 @@ export async function getSourceFileContent(
   if (filePath.includes('..')) return null;
 
   try {
-    const resolvedOid = await git.resolveRef({ fs, dir: repoPath, ref });
+    const resolvedRef = await git.resolveRef({ fs, dir: repoPath, ref });
     const { blob } = await git.readBlob({
       fs,
       dir: repoPath,
-      oid: resolvedOid,
+      oid: resolvedRef,
       filepath: filePath,
     });
     return new TextDecoder().decode(blob);

@@ -38,7 +38,7 @@ export function createSourceRouter(getSourceRepoPath: () => string) {
     }
 
     try {
-      const detail = await getSourceCommitDetail(repoPath, req.params.oid);
+      const detail = await getSourceCommitDetail(repoPath, req.params.oid as string);
       if (!detail) {
         res.status(404).json({ error: 'Commit not found' });
         return;
