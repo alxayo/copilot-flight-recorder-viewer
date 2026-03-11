@@ -1,0 +1,13 @@
+﻿diff --git a/server/services/git.ts b/server/services/git.ts
+index d92b85d..abbcb7f 100644
+--- a/server/services/git.ts
++++ b/server/services/git.ts
+@@ -69,6 +69,8 @@ function classifyFile(filename: string): SessionEvent['type'] | null {
+   if (filename.endsWith('-session-start.md')) return 'session-start';
+   if (filename.endsWith('-prompt.md')) return 'prompt';
+   if (filename.endsWith('-changes.patch')) return 'changes';
++  // Skip meta sidecar files ΓÇö they are consumed by the xref service
++  if (filename.endsWith('-changes.meta.json')) return null;
+   return null;
+ }
+ 
