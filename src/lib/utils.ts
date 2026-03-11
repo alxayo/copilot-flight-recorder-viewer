@@ -24,3 +24,7 @@ export function truncate(str: string, maxLen: number): string {
 export function shortId(uuid: string): string {
   return uuid.slice(0, 8);
 }
+
+export function shortHash(oid: string): string {
+  return oid.slice(0, 7);
+}
