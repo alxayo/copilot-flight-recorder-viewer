@@ -49,7 +49,11 @@ export function SourceCommitCard({ commit, linkedEntries }: SourceCommitCardProp
                 <Link
                   key={sessionId}
                   to={`/sessions/${encodeURIComponent(sessionId)}`}
-                  className="block rounded border border-border/50 bg-background/50 px-3 py-2 hover:border-primary/50 transition-colors"
+                  className={`block rounded border bg-background/50 px-3 py-2 transition-colors ${
+                    entries.some(e => !e.isEmptyChange)
+                      ? 'border-border/50 hover:border-primary/50'
+                      : 'border-border/40 opacity-80 hover:border-border/70'
+                  }`}
                 >
                   <div className="flex items-center justify-between">
                     <code className="text-xs text-primary">{shortId(sessionId)}</code>
@@ -66,9 +70,13 @@ export function SourceCommitCard({ commit, linkedEntries }: SourceCommitCardProp
                     {entries.map(e => (
                       <span
                         key={e.patchFile}
-                        className="inline-flex items-center rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                        className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] ${
+                          e.isEmptyChange
+                            ? 'bg-secondary text-muted-foreground'
+                            : 'bg-primary/15 text-primary'
+                        }`}
                       >
-                        {e.toolName.replace(/_/g, ' ')} → {e.filePath.split('/').pop()}
+                        {e.isEmptyChange ? 'Empty' : 'Has Data'} · {e.toolName.replace(/_/g, ' ')} → {e.filePath.split('/').pop()}
                       </span>
                     ))}
                   </div>

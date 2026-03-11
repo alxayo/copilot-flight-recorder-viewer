@@ -28,6 +28,15 @@ export interface SessionEvent {
   type: 'session-start' | 'prompt' | 'changes' | 'transcript';
   filename: string;
   content: string;
+  changeStats?: ChangeStats;
+}
+
+export interface ChangeStats {
+  isEmpty: boolean;
+  filesChanged: number;
+  hunks: number;
+  additions: number;
+  deletions: number;
 }
 
 export interface SessionDetail {
@@ -121,6 +130,47 @@ function parseTranscriptJsonl(content: string): TranscriptEvent[] {
 function extractPromptText(content: string): string {
   // Strip BOM + "# User Prompt\n\n" header (handle \r\n)
   return content.replace(/^\uFEFF?#\s+User Prompt\s*[\r\n]+/, '').trim();
+}
+
+function analyzePatchContent(content: string): ChangeStats {
+  let filesChanged = 0;
+  let hunks = 0;
+  let additions = 0;
+  let deletions = 0;
+  let hasMetaOnlyChange = false;
+
+  for (const line of content.split(/\r?\n/)) {
+    if (line.startsWith('diff --git ')) {
+      filesChanged++;
+      continue;
+    }
+    if (line.startsWith('@@ ')) {
+      hunks++;
+      continue;
+    }
+    if (line.startsWith('+') && !line.startsWith('+++')) {
+      additions++;
+      continue;
+    }
+    if (line.startsWith('-') && !line.startsWith('---')) {
+      deletions++;
+      continue;
+    }
+    if (
+      line.startsWith('Binary files ') ||
+      line.startsWith('rename from ') ||
+      line.startsWith('rename to ') ||
+      line.startsWith('new file mode ') ||
+      line.startsWith('deleted file mode ')
+    ) {
+      hasMetaOnlyChange = true;
+    }
+  }
+
+  const hasContentChange = additions > 0 || deletions > 0 || hunks > 0;
+  const isEmpty = !hasContentChange && !hasMetaOnlyChange;
+
+  return { isEmpty, filesChanged, hunks, additions, deletions };
 }
 
 // ── Public API ─────────────────────────────────────────────────────────
@@ -230,11 +280,14 @@ export async function getSessionDetail(repoPath: string, sessionId: string): Pro
       continue;
     }
 
+    const changeStats = type === 'changes' ? analyzePatchContent(content) : undefined;
+
     events.push({
       order: extractOrder(file),
       type,
       filename: file,
       content,
+      changeStats,
     });
   }
 

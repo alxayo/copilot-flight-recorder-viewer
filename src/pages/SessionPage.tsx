@@ -14,6 +14,7 @@ export function SessionPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
+  const [hideEmptyChanges, setHideEmptyChanges] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -53,6 +54,18 @@ export function SessionPage() {
       </div>
     );
   }
+
+  const xrefByPatchFile = new Map(xrefs.map(x => [x.patchFile, x]));
+  const isEventEmptyChange = (event: SessionDetail['events'][number]) => {
+    if (event.type !== 'changes') return false;
+    return event.changeStats?.isEmpty ?? xrefByPatchFile.get(event.filename)?.isEmptyChange ?? false;
+  };
+  const totalChangeEvents = session.events.filter(e => e.type === 'changes').length;
+  const emptyChangeEvents = session.events.filter(isEventEmptyChange).length;
+  const nonEmptyChangeEvents = totalChangeEvents - emptyChangeEvents;
+  const visibleEvents = hideEmptyChanges
+    ? session.events.filter(e => e.type !== 'changes' || !isEventEmptyChange(e))
+    : session.events;
 
   return (
     <div className="space-y-6">
@@ -99,10 +112,23 @@ export function SessionPage() {
 
       {/* Timeline */}
       <div>
-        <h2 className="mb-4 text-lg font-semibold text-foreground">Events</h2>
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-semibold text-foreground">Events</h2>
+          <span className="rounded border border-border px-2 py-1 text-xs text-muted-foreground">
+            Changes: {nonEmptyChangeEvents}/{totalChangeEvents} with data
+          </span>
+          <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={hideEmptyChanges}
+              onChange={(e) => setHideEmptyChanges(e.target.checked)}
+            />
+            Hide empty changes
+          </label>
+        </div>
         <Timeline
-          events={session.events}
-          metaByPatchFile={new Map(xrefs.map(x => [x.patchFile, x]))}
+          events={visibleEvents}
+          metaByPatchFile={xrefByPatchFile}
         />
       </div>
 

@@ -197,7 +197,11 @@ function SessionEntryRow({ entry, showFilePath }: { entry: XRefEntry; showFilePa
   return (
     <Link
       to={`/sessions/${encodeURIComponent(entry.sessionId)}`}
-      className="flex items-center gap-3 rounded border border-border/50 bg-background/50 px-3 py-2 hover:border-primary/50 transition-colors"
+      className={`flex items-center gap-3 rounded border bg-background/50 px-3 py-2 transition-colors ${
+        entry.isEmptyChange
+          ? 'border-border/40 opacity-75 hover:border-border/70'
+          : 'border-border/50 hover:border-primary/50'
+      }`}
     >
       <code className="text-xs text-primary shrink-0">{shortId(entry.sessionId)}</code>
       {showFilePath && (
@@ -205,6 +209,15 @@ function SessionEntryRow({ entry, showFilePath }: { entry: XRefEntry; showFilePa
           {entry.filePath}
         </span>
       )}
+      <span
+        className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium shrink-0 ${
+          entry.isEmptyChange
+            ? 'bg-secondary text-muted-foreground border border-border/70'
+            : 'bg-primary/15 text-primary border border-primary/30'
+        }`}
+      >
+        {entry.isEmptyChange ? 'Empty' : 'Has Data'}
+      </span>
       <span className="inline-flex items-center rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground shrink-0">
         {entry.toolName.replace(/_/g, ' ')}
       </span>

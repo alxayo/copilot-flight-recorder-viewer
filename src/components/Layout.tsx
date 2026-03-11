@@ -33,7 +33,7 @@ export function Layout({ children }: LayoutProps) {
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-foreground hover:text-primary transition-colors">
               <Activity className="h-5 w-5 text-primary" />
-              Copilot Audit Viewer
+              Copilot Flight Recorder Viewer
             </Link>
             <nav className="flex items-center gap-1">
               {navLinks.map(({ to, label, icon: Icon }) => {

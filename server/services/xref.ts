@@ -11,6 +11,7 @@ export interface MetaEntry {
   timestamp: string;
   toolName: string;
   patchFile: string;
+  isEmptyChange: boolean;
 }
 
 export interface XRefEntry extends MetaEntry {
@@ -64,6 +65,25 @@ function findPrecedingPrompt(sessionDir: string, metaOrder: number): string | nu
   return text.length > 120 ? text.slice(0, 120).trimEnd() + '…' : text;
 }
 
+function isPatchEmpty(content: string): boolean {
+  let hasMetaOnlyChange = false;
+  for (const line of content.split(/\r?\n/)) {
+    if (line.startsWith('@@ ')) return false;
+    if (line.startsWith('+') && !line.startsWith('+++')) return false;
+    if (line.startsWith('-') && !line.startsWith('---')) return false;
+    if (
+      line.startsWith('Binary files ') ||
+      line.startsWith('rename from ') ||
+      line.startsWith('rename to ') ||
+      line.startsWith('new file mode ') ||
+      line.startsWith('deleted file mode ')
+    ) {
+      hasMetaOnlyChange = true;
+    }
+  }
+  return !hasMetaOnlyChange;
+}
+
 // ── Public API ─────────────────────────────────────────────────────────
 
 /**
@@ -94,6 +114,18 @@ export function readAllMeta(repoPath: string): MetaEntry[] {
           timestamp: String(parsed.timestamp ?? ''),
           toolName: String(parsed.toolName ?? ''),
           patchFile: String(parsed.patchFile ?? ''),
+          isEmptyChange: (() => {
+            const patchFile = String(parsed.patchFile ?? '').trim();
+            if (!patchFile) return true;
+            const patchPath = path.join(sessionPath, patchFile);
+            if (!fs.existsSync(patchPath)) return true;
+            try {
+              const patchContent = fs.readFileSync(patchPath, 'utf-8');
+              return isPatchEmpty(patchContent);
+            } catch {
+              return true;
+            }
+          })(),
         });
       } catch {
         // skip malformed meta files

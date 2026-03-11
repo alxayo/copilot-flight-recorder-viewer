@@ -218,7 +218,11 @@ export function SourcePage() {
                       <Link
                         key={entry.sessionId + entry.patchFile}
                         to={`/sessions/${encodeURIComponent(entry.sessionId)}`}
-                        className="block rounded-lg border border-border bg-card p-4 hover:border-primary/50 transition-colors"
+                        className={`block rounded-lg border bg-card p-4 transition-colors ${
+                          entry.isEmptyChange
+                            ? 'border-border/60 opacity-80 hover:border-border'
+                            : 'border-border hover:border-primary/50'
+                        }`}
                       >
                         <div className="flex items-center justify-between">
                           <code className="text-xs text-primary">{shortId(entry.sessionId)}</code>
@@ -227,6 +231,15 @@ export function SourcePage() {
                           </span>
                         </div>
                         <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                          <span
+                            className={`inline-flex items-center rounded px-1.5 py-0.5 ${
+                              entry.isEmptyChange
+                                ? 'bg-secondary text-muted-foreground'
+                                : 'bg-primary/15 text-primary'
+                            }`}
+                          >
+                            {entry.isEmptyChange ? 'Empty' : 'Has Data'}
+                          </span>
                           <span className="inline-flex items-center rounded bg-secondary px-1.5 py-0.5">
                             {entry.toolName.replace(/_/g, ' ')}
                           </span>

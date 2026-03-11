@@ -24,6 +24,13 @@ export interface SessionEvent {
   type: 'session-start' | 'prompt' | 'changes' | 'transcript';
   filename: string;
   content: string;
+  changeStats?: {
+    isEmpty: boolean;
+    filesChanged: number;
+    hunks: number;
+    additions: number;
+    deletions: number;
+  };
 }
 
 export interface TranscriptEvent {
@@ -139,6 +146,7 @@ export interface XRefEntry {
   toolName: string;
   patchFile: string;
   promptPreview: string | null;
+  isEmptyChange: boolean;
 }
 
 export interface XRefIndex {

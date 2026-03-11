@@ -41,9 +41,14 @@ export function TimelineEvent({ event, meta }: TimelineEventProps) {
   const cfg = typeConfig[event.type];
   const Icon = cfg.icon;
   const [open, setOpen] = useState(cfg.defaultOpen);
+  const isEmptyChange =
+    event.type === 'changes'
+      ? (event.changeStats?.isEmpty ?? meta?.isEmptyChange ?? false)
+      : false;
+  const hasChangeStats = event.type === 'changes' && !!event.changeStats;
 
   return (
-    <div className="relative">
+    <div className={`relative ${event.type === 'changes' && isEmptyChange ? 'opacity-80' : ''}`}>
       {/* Dot on the timeline */}
       <div className={`absolute -left-8 top-1 h-2.5 w-2.5 rounded-full ${cfg.color} ring-4 ring-background`} />
 
@@ -62,6 +67,17 @@ export function TimelineEvent({ event, meta }: TimelineEventProps) {
           {cfg.label}
         </span>
         <span className="text-xs text-muted-foreground">{event.filename}</span>
+        {event.type === 'changes' && (
+          <span
+            className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium ${
+              isEmptyChange
+                ? 'bg-secondary text-muted-foreground border border-border/70'
+                : 'bg-primary/15 text-primary border border-primary/30'
+            }`}
+          >
+            {isEmptyChange ? 'Empty' : 'Has Data'}
+          </span>
+        )}
         {/* Meta badges inline */}
         {meta && (
           <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
@@ -103,13 +119,18 @@ export function TimelineEvent({ event, meta }: TimelineEventProps) {
                     Content hash: <code>{shortHash(meta.fileContentHash)}</code>
                   </span>
                 )}
+                {hasChangeStats && event.changeStats && (
+                  <span className="text-muted-foreground">
+                    +{event.changeStats.additions} / -{event.changeStats.deletions}
+                  </span>
+                )}
               </div>
             </div>
           )}
 
           <div className="rounded-lg border border-border bg-card p-4">
             {event.type === 'prompt' && <PromptViewer content={event.content} />}
-            {event.type === 'changes' && <DiffViewer content={event.content} />}
+            {event.type === 'changes' && <DiffViewer content={event.content} isEmpty={isEmptyChange} />}
             {event.type === 'session-start' && (
               <pre className="text-sm text-muted-foreground whitespace-pre-wrap">{event.content}</pre>
             )}
