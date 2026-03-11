@@ -13,7 +13,7 @@ export function PromptViewer({ content }: PromptViewerProps) {
     .trim();
 
   return (
-    <div className="prose prose-invert prose-sm max-w-none prose-p:text-foreground/90 prose-headings:text-foreground prose-code:text-primary prose-pre:bg-secondary prose-pre:border prose-pre:border-border">
+    <div className="prose dark:prose-invert prose-sm max-w-none prose-p:text-foreground/90 prose-headings:text-foreground prose-code:text-primary prose-pre:bg-secondary prose-pre:border prose-pre:border-border">
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
     </div>
   );

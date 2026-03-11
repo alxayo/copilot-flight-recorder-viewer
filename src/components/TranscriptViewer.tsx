@@ -101,7 +101,7 @@ export function TranscriptViewer({ events }: TranscriptViewerProps) {
                 </div>
               </div>
               <div className="min-w-0 flex-1 rounded-lg bg-secondary/50 border border-border px-4 py-3">
-                <div className="prose prose-invert prose-sm max-w-none prose-p:text-foreground/80 prose-headings:text-foreground prose-code:text-primary prose-pre:bg-background prose-pre:border prose-pre:border-border">
+                <div className="prose dark:prose-invert prose-sm max-w-none prose-p:text-foreground/80 prose-headings:text-foreground prose-code:text-primary prose-pre:bg-background prose-pre:border prose-pre:border-border">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
                 </div>
               </div>

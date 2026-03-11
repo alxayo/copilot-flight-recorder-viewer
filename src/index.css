@@ -29,6 +29,29 @@
   --color-transcript: #a855f7;
 }
 
+/* Light mode overrides */
+.light {
+  --color-background: #ffffff;
+  --color-foreground: #09090b;
+  --color-card: #f9fafb;
+  --color-card-foreground: #09090b;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #09090b;
+  --color-primary: #2563eb;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f1f5f9;
+  --color-secondary-foreground: #09090b;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #64748b;
+  --color-accent: #f1f5f9;
+  --color-accent-foreground: #09090b;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e2e8f0;
+  --color-input: #e2e8f0;
+  --color-ring: #2563eb;
+}
+
 body {
   font-family: system-ui, -apple-system, sans-serif;
 }
@@ -86,4 +109,35 @@ body {
 }
 .diff-viewer .d2h-file-diff {
   border-color: var(--color-border);
+}
+
+/* Light mode diff viewer — use default diff2html styles */
+.light .diff-viewer .d2h-code-line,
+.light .diff-viewer .d2h-code-side-line {
+  background: #fff;
+  color: #1e293b;
+}
+.light .diff-viewer .d2h-code-linenumber {
+  background: #f8fafc;
+  color: #64748b;
+}
+.light .diff-viewer .d2h-del {
+  background-color: #fef2f2;
+}
+.light .diff-viewer .d2h-ins {
+  background-color: #f0fdf4;
+}
+.light .diff-viewer del {
+  background-color: #fecaca;
+}
+.light .diff-viewer ins {
+  background-color: #bbf7d0;
+}
+.light .diff-viewer .d2h-file-header {
+  background: #f8fafc;
+  color: #1e293b;
+}
+.light .diff-viewer .d2h-info {
+  background: #f0f9ff;
+  color: #2563eb;
 }
