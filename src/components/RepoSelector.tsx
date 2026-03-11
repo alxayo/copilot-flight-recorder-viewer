@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Folder, Check, AlertCircle } from 'lucide-react';
+import { Folder, Check, AlertCircle, GitBranch } from 'lucide-react';
 import type { ConfigResponse } from '@/lib/api';
-import { updateConfig } from '@/lib/api';
+import { updateConfig, updateFullConfig } from '@/lib/api';
 
 interface RepoSelectorProps {
   config: ConfigResponse;
@@ -10,7 +10,8 @@ interface RepoSelectorProps {
 
 export function RepoSelector({ config, onConfigChange }: RepoSelectorProps) {
   const [editing, setEditing] = useState(false);
-  const [inputValue, setInputValue] = useState(config.repoPath);
+  const [auditInput, setAuditInput] = useState(config.repoPath);
+  const [sourceInput, setSourceInput] = useState(config.sourceRepoPath ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -19,7 +20,10 @@ export function RepoSelector({ config, onConfigChange }: RepoSelectorProps) {
     setError(null);
     setSaving(true);
     try {
-      const result = await updateConfig(inputValue);
+      const result = await updateFullConfig({
+        repoPath: auditInput,
+        sourceRepoPath: sourceInput,
+      });
       onConfigChange(result);
       setEditing(false);
     } catch (err) {
@@ -31,16 +35,31 @@ export function RepoSelector({ config, onConfigChange }: RepoSelectorProps) {
 
   if (editing) {
     return (
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <Folder className="h-4 w-4 text-muted-foreground shrink-0" />
+          <span className="text-xs text-muted-foreground shrink-0 w-12">Audit:</span>
           <input
             type="text"
-            value={inputValue}
-            onChange={e => setInputValue(e.target.value)}
+            value={auditInput}
+            onChange={e => setAuditInput(e.target.value)}
             className="flex-1 rounded border border-border bg-secondary px-3 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            placeholder="Audit repo path"
             autoFocus
           />
+        </div>
+        <div className="flex items-center gap-2">
+          <GitBranch className="h-4 w-4 text-muted-foreground shrink-0" />
+          <span className="text-xs text-muted-foreground shrink-0 w-12">Source:</span>
+          <input
+            type="text"
+            value={sourceInput}
+            onChange={e => setSourceInput(e.target.value)}
+            className="flex-1 rounded border border-border bg-secondary px-3 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            placeholder="Source repo path (optional)"
+          />
+        </div>
+        <div className="flex items-center gap-2 ml-[84px]">
           <button
             type="submit"
             disabled={saving}
@@ -57,7 +76,7 @@ export function RepoSelector({ config, onConfigChange }: RepoSelectorProps) {
           </button>
         </div>
         {error && (
-          <p className="flex items-center gap-1 text-xs text-destructive">
+          <p className="flex items-center gap-1 text-xs text-destructive ml-[84px]">
             <AlertCircle className="h-3 w-3" /> {error}
           </p>
         )}
@@ -67,15 +86,32 @@ export function RepoSelector({ config, onConfigChange }: RepoSelectorProps) {
 
   return (
     <button
-      onClick={() => { setInputValue(config.repoPath); setEditing(true); }}
-      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      onClick={() => {
+        setAuditInput(config.repoPath);
+        setSourceInput(config.sourceRepoPath ?? '');
+        setEditing(true);
+      }}
+      className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
     >
-      <Folder className="h-4 w-4" />
-      <span className="truncate max-w-md">{config.repoPath || '(not configured)'}</span>
-      {config.valid ? (
-        <Check className="h-3.5 w-3.5 text-changes" />
-      ) : (
-        <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+      <span className="flex items-center gap-1.5">
+        <Folder className="h-4 w-4" />
+        <span className="truncate max-w-xs">{config.repoPath || '(no audit repo)'}</span>
+        {config.valid ? (
+          <Check className="h-3.5 w-3.5 text-changes" />
+        ) : (
+          <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+        )}
+      </span>
+      {config.sourceRepoPath && (
+        <span className="flex items-center gap-1.5">
+          <GitBranch className="h-4 w-4" />
+          <span className="truncate max-w-xs">{config.sourceRepoPath}</span>
+          {config.sourceValid ? (
+            <Check className="h-3.5 w-3.5 text-changes" />
+          ) : (
+            <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+          )}
+        </span>
       )}
     </button>
   );
