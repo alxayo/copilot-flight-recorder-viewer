@@ -1,11 +1,16 @@
 import { Routes, Route } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { DashboardPage } from './pages/DashboardPage';
+import { SessionPage } from './pages/SessionPage';
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<div>Dashboard — coming soon</div>} />
-      <Route path="/sessions/:id" element={<div>Session detail — coming soon</div>} />
-    </Routes>
+    <Layout>
+      <Routes>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/sessions/:id" element={<SessionPage />} />
+      </Routes>
+    </Layout>
   );
 }
 
