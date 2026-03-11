@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Loader2, Clock, FolderOpen, GitBranch, AlertCircle } from 'lucide-react';
-import { fetchSession, type SessionDetail } from '@/lib/api';
+import { fetchSession, fetchXRefBySession, type SessionDetail, type XRefEntry } from '@/lib/api';
 import { formatDate, shortId } from '@/lib/utils';
 import { Timeline } from '@/components/Timeline';
 import { TranscriptViewer } from '@/components/TranscriptViewer';
+import { SourceContextPanel } from '@/components/SourceContextPanel';
 
 export function SessionPage() {
   const { id } = useParams<{ id: string }>();
   const [session, setSession] = useState<SessionDetail | null>(null);
+  const [xrefs, setXrefs] = useState<XRefEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
@@ -17,8 +19,14 @@ export function SessionPage() {
     if (!id) return;
     setLoading(true);
     setError(null);
-    fetchSession(id)
-      .then(setSession)
+    Promise.all([
+      fetchSession(id),
+      fetchXRefBySession(id).catch(() => [] as XRefEntry[]),
+    ])
+      .then(([sess, xr]) => {
+        setSession(sess);
+        setXrefs(xr);
+      })
       .catch(err => setError(err instanceof Error ? err.message : 'Failed to load session'))
       .finally(() => setLoading(false));
   }, [id]);
@@ -86,10 +94,16 @@ export function SessionPage() {
         </div>
       </div>
 
+      {/* Source Context Panel */}
+      {id && <SourceContextPanel sessionId={id} />}
+
       {/* Timeline */}
       <div>
         <h2 className="mb-4 text-lg font-semibold text-foreground">Events</h2>
-        <Timeline events={session.events} />
+        <Timeline
+          events={session.events}
+          metaByPatchFile={new Map(xrefs.map(x => [x.patchFile, x]))}
+        />
       </div>
 
       {/* Transcript */}

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, MessageSquare, FileCode, PlayCircle } from 'lucide-react';
-import type { SessionEvent } from '@/lib/api';
+import { ChevronDown, ChevronRight, MessageSquare, FileCode, PlayCircle, GitCommit, Wrench } from 'lucide-react';
+import type { SessionEvent, XRefEntry } from '@/lib/api';
+import { shortHash } from '@/lib/utils';
 import { PromptViewer } from './PromptViewer';
 import { DiffViewer } from './DiffViewer';
 
 interface TimelineEventProps {
   event: SessionEvent;
+  meta?: XRefEntry;
 }
 
 const typeConfig = {
@@ -35,7 +37,7 @@ const typeConfig = {
   },
 };
 
-export function TimelineEvent({ event }: TimelineEventProps) {
+export function TimelineEvent({ event, meta }: TimelineEventProps) {
   const cfg = typeConfig[event.type];
   const Icon = cfg.icon;
   const [open, setOpen] = useState(cfg.defaultOpen);
@@ -60,16 +62,58 @@ export function TimelineEvent({ event }: TimelineEventProps) {
           {cfg.label}
         </span>
         <span className="text-xs text-muted-foreground">{event.filename}</span>
+        {/* Meta badges inline */}
+        {meta && (
+          <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5" title={meta.filePath}>
+              <FileCode className="h-3 w-3" />
+              {meta.filePath.split('/').pop()}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5">
+              <Wrench className="h-3 w-3" />
+              {meta.toolName.replace(/_/g, ' ')}
+            </span>
+          </span>
+        )}
       </button>
 
       {/* Content */}
       {open && (
-        <div className="mt-3 ml-6 rounded-lg border border-border bg-card p-4">
-          {event.type === 'prompt' && <PromptViewer content={event.content} />}
-          {event.type === 'changes' && <DiffViewer content={event.content} />}
-          {event.type === 'session-start' && (
-            <pre className="text-sm text-muted-foreground whitespace-pre-wrap">{event.content}</pre>
+        <div className="mt-3 ml-6 space-y-3">
+          {/* Meta context bar for changes */}
+          {meta && event.type === 'changes' && (
+            <div className="rounded border border-border/50 bg-secondary/30 px-3 py-2 text-xs space-y-1">
+              <div className="flex items-center gap-4 text-muted-foreground">
+                <span className="flex items-center gap-1" title={meta.filePath}>
+                  <FileCode className="h-3 w-3" />
+                  <span className="font-mono">{meta.filePath}</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <Wrench className="h-3 w-3" />
+                  {meta.toolName.replace(/_/g, ' ')}
+                </span>
+              </div>
+              <div className="flex items-center gap-4 text-muted-foreground">
+                <span className="flex items-center gap-1" title={`Based on commit ${meta.workspaceHead}`}>
+                  <GitCommit className="h-3 w-3" />
+                  Base: <code className="text-primary">{shortHash(meta.workspaceHead)}</code>
+                </span>
+                {meta.fileContentHash && (
+                  <span className="text-muted-foreground">
+                    Content hash: <code>{shortHash(meta.fileContentHash)}</code>
+                  </span>
+                )}
+              </div>
+            </div>
           )}
+
+          <div className="rounded-lg border border-border bg-card p-4">
+            {event.type === 'prompt' && <PromptViewer content={event.content} />}
+            {event.type === 'changes' && <DiffViewer content={event.content} />}
+            {event.type === 'session-start' && (
+              <pre className="text-sm text-muted-foreground whitespace-pre-wrap">{event.content}</pre>
+            )}
+          </div>
         </div>
       )}
     </div>
